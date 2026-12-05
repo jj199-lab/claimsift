@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Check a crypto ETF claim and see the evidence behind the result.">
+  <meta name="theme-color" content="#101e1b">
+  <title>ClaimSift — Market claim checker</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="ClaimSift home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>ClaimSift</a>
+      <a class="guide" href="#method">How it works</a>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="wrap hero">
+        <p class="eyebrow"><span></span> Market claim checker</p>
+        <h1>Check the claim.<br><em>See the evidence.</em></h1>
+        <p class="lead">Check U.S. Bitcoin and Ethereum ETF flow claims and share the figures behind each result.</p>
+      </div>
+    </section>
+    <div class="wrap work">
+      <aside class="sample"><strong>Sample mode</strong><span>Illustrative data for Nov 16–20, 2026. In this demo, “today” means Nov 20.</span></aside>
+      <div class="grid">
+        <section class="card input-card" aria-labelledby="input-title">
+          <h2 id="input-title">Check a claim</h2>
+          <form id="claim-form">
+            <label for="claim">Paste a market claim</label>
+            <textarea id="claim" name="claim" rows="4" maxlength="500" required placeholder="U.S. Bitcoin ETFs took in $500 million today." aria-describedby="input-help"></textarea>
+            <p class="muted helper" id="input-help">Include the asset, amount, direction and trading window.</p>
+            <button class="primary" type="submit">Check claim</button>
+          </form>
+          <div class="examples">
+            <h3>Try an example</h3>
+            <button type="button" data-example="0">Bitcoin inflow headline</button>
+            <button type="button" data-example="1">Ethereum net outflows</button>
+            <button type="button" data-example="2">Five-session Bitcoin total</button>
+          </div>
+        </section>
+        <section class="card result-card" aria-labelledby="result-title">
+          <div class="result-head"><h2 id="result-title" tabindex="-1">Check result</h2><button id="share" type="button" class="secondary" hidden>Copy link</button></div>
+          <p id="announce" class="sr-only" role="status"></p>
+          <div id="result"></div>
+          <div id="share-fallback" hidden><label for="share-link">Copy this link</label><input id="share-link" type="url" readonly></div>
+        </section>
+      </div>
+      <section id="method" class="method" aria-labelledby="method-title">
+        <h2 id="method-title">How ClaimSift checks a claim</h2>
+        <p>ClaimSift compares the stated dollar amount with reported net flows for the same asset and trading window. Net flows alone cannot identify who bought or sold. Sample revisions illustrate how a published check can change when the underlying figures change.</p>
+        <a href="https://sosovalue.com/developer/docs" rel="noreferrer">SoSoValue API documentation</a>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap foot"><span>ClaimSift</span><span>U.S. spot crypto ETFs</span></footer>
+</body>
+</html>
