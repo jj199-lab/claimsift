@@ -79,3 +79,29 @@ td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-
   .wrap { width: calc(100% - 2rem); }
   .grid { grid-template-columns: 1fr; }
 }
+.top nav { display: flex; flex-wrap: wrap; gap: .75rem 1.4rem; }
+.top nav a { color: #dce7dc; font-size: .875rem; }
+.workspace-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.workspace-head h2 { margin-bottom: .35rem; }
+.workspace-head p { margin-bottom: 0; }
+.dataset-field { min-width: min(15rem, 100%); }
+.dataset-field select { width: 100%; color: #20372a; background: white; border: 1px solid #aebdb2; border-radius: .5rem; padding: .55rem .7rem; min-height: 2.75rem; font: inherit; }
+.result-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .4rem; }
+.strips { margin-block: .75rem; }
+.strip { display: grid; grid-template-columns: 4rem 1fr 6rem; align-items: center; position: relative; min-height: 1.7rem; font-size: .875rem; }
+.strip::before { content: ''; position: absolute; left: 4rem; right: 6rem; height: .65rem; border-radius: .2rem; background: #edf1eb; }
+.strip i { grid-column: 2; width: var(--width); height: .65rem; position: relative; z-index: 1; }
+.strip .negative { justify-self: end; margin-right: calc(50%); background: #ad623f; border-radius: .2rem 0 0 .2rem; }
+.strip .positive { margin-left: 50%; background: #50905d; border-radius: 0 .2rem .2rem 0; }
+.strip strong { text-align: right; font-variant-numeric: tabular-nums; }
+.source-link { display: inline-block; margin-right: .65rem; margin-bottom: .4rem; font-size: .875rem; }
+.saved { margin-top: 1rem; }
+.saved h2 { margin-bottom: .45rem; }
+#saved-list { padding: 0; margin: 0; list-style: none; }
+#saved-list li { display: flex; align-items: center; gap: .75rem; padding-block: .45rem; }
+#saved-list li + li { border-top: 1px solid var(--border); }
+.saved-claim { flex: 1; text-align: left; padding: .35rem 0; background: transparent; border: 0; color: #234a32; text-decoration: underline; text-underline-offset: .16em; overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .workspace-head { align-items: stretch; flex-direction: column; }
+  .top nav { gap: .5rem; }
+}

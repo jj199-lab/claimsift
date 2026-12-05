@@ -1,4 +1,4 @@
-import { checkClaim, examples, dates, money } from './engine.mjs';
+import { checkClaim, examples, dates, money, historical, sources, sampleClaim } from './engine.mjs';
 
 const input = document.querySelector('#claim');
 const output = document.querySelector('#result');
@@ -7,8 +7,23 @@ const share = document.querySelector('#share');
 const announce = document.querySelector('#announce');
 const fallback = document.querySelector('#share-fallback');
 const linkInput = document.querySelector('#share-link');
+const select = document.querySelector('#dataset');
+const datasetNote = document.querySelector('#dataset-note');
+const save = document.querySelector('#save');
+const savedList = document.querySelector('#saved-list');
+const storageKey = 'claimsift.saved.v1';
 let current;
 let pinnedVersion;
+let saved = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(stored)) {
+    saved = stored.filter(entry => typeof entry?.claim === 'string' && typeof entry?.version === 'string').slice(0, 30);
+  }
+} catch {
+  // Checks still work when browser storage is blocked.
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -22,6 +37,12 @@ function render(claim, focus = false) {
   output.replaceChildren();
   fallback.hidden = true;
   share.hidden = Boolean(current.issue);
+  save.hidden = Boolean(current.issue);
+  save.textContent = 'Save check';
+  select.value = pinnedVersion === historical.id ? historical.id : 'original';
+  datasetNote.textContent = pinnedVersion === historical.id
+    ? 'Farside Investors snapshot · Nov 16–20, 2026. “Today” refers to Nov 20.'
+    : 'Illustrative figures for testing corrections. “Today” refers to Nov 20.';
   share.textContent = 'Copy link';
   if (focus) title.focus();
 
@@ -31,11 +52,12 @@ function render(claim, focus = false) {
     return;
   }
 
-  const { verdict, claimed, actual, daily, total, asset, weekly, attribution, values, revision } = current;
+  const { verdict, claimed, actual, daily, total, asset, weekly, attribution, values, revision, historyMode } = current;
   const time = weekly ? 'Nov 16–20' : 'Nov 20';
+  const provider = historyMode ? 'Farside Investors' : 'Illustrative data';
   const description = verdict === 'Wrong time window'
     ? `${money(claimed)} matches the five-session total for this evidence version. The Nov 20 figure was ${money(daily)}.`
-    : `The sample records ${money(actual)} in ${asset} ETF net flows for ${time}.`;
+    : `${provider} records ${money(actual)} in ${asset} ETF net flows for ${time}.`;
   announce.textContent = `${verdict}. ${description}`;
   output.append(element('blockquote', current.claim),
     element('p', verdict, verdict === 'Supported' ? 'verdict supported' : 'verdict'),
@@ -53,9 +75,21 @@ function render(claim, focus = false) {
   }
 
   const evidence = element('details', undefined, 'detail');
+  evidence.open = true;
   evidence.append(element('summary', 'Evidence and calculation'));
+  const strips = element('div', undefined, 'strips');
+  strips.setAttribute('aria-hidden', 'true');
+  const max = Math.max(...values.map(Math.abs), 1);
+  for (const [index, value] of values.entries()) {
+    const row = element('span', undefined, 'strip');
+    const bar = element('i', undefined, value < 0 ? 'negative' : 'positive');
+    bar.style.setProperty('--width', (Math.abs(value) / max * 50) + '%');
+    row.append(element('span', dates[index]), bar, element('strong', money(value)));
+    strips.append(row);
+  }
+  evidence.append(strips);
   const table = element('table');
-  table.append(element('caption', `${asset} ETF net flows · illustrative USD figures`));
+  table.append(element('caption', `${asset} ETF net flows · ${provider} · USD`));
   const heading = table.createTHead().insertRow();
   for (const label of ['Trading session', 'Net flow']) {
     const column = element('th', label);
@@ -69,7 +103,26 @@ function render(claim, focus = false) {
     row.insertCell().textContent = money(value);
   }
   evidence.append(table, element('p', `Five-session sum: ${values.map(money).join(' + ')} = ${money(total)}.`, 'muted'));
+  if (historyMode) {
+    const source = element('a', 'Open Farside source', 'source-link');
+    source.href = sources[asset];
+    evidence.append(source);
+  }
+  const download = element('button', 'Download evidence CSV', 'secondary');
+  download.type = 'button';
+  download.addEventListener('click', () => {
+    const csv = ['trading_date,asset,net_flow_usd_millions,source',
+      ...values.map((value, index) => ['2026-11-' + (16 + index), asset, value, historyMode ? sources[asset] : 'Illustrative data'].join(','))].join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const anchor = element('a');
+    anchor.href = url;
+    anchor.download = asset.toLowerCase() + '-etf-evidence.csv';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  evidence.append(download);
   output.append(evidence);
+  if (historyMode) return;
 
   const history = element('details', undefined, 'detail');
   history.append(element('summary', 'Evidence history'), element('p', `Viewing the ${revision.id} sample · ${revision.recorded}.`, 'muted'));
@@ -79,7 +132,7 @@ function render(claim, focus = false) {
   const switchVersion = element('button', `View ${current.alternateVersion} evidence`, 'secondary');
   switchVersion.type = 'button';
   switchVersion.addEventListener('click', () => {
-    pinnedVersion = current.alternateVersion === 'revised' ? undefined : current.alternateVersion;
+    pinnedVersion = current.alternateVersion;
     render(current.claim);
     const nextHistory = output.querySelector('details:last-child');
     nextHistory.open = true;
@@ -91,20 +144,19 @@ function render(claim, focus = false) {
 
 function load() {
   const params = new URLSearchParams(window.location.hash.slice(1));
-  pinnedVersion = params.get('version') || undefined;
+  pinnedVersion = params.get('version') || (params.has('claim') ? 'revised' : historical.id);
   input.value = (params.get('claim') || examples[0]).slice(0, 500);
   render(input.value);
 }
 
 document.querySelector('#claim-form').addEventListener('submit', event => {
   event.preventDefault();
-  pinnedVersion = undefined;
   render(input.value, true);
 });
 document.querySelectorAll('[data-example]').forEach(button => {
   button.addEventListener('click', () => {
     input.value = examples[Number(button.dataset.example)];
-    pinnedVersion = undefined;
+    pinnedVersion = historical.id;
     render(input.value, true);
   });
 });
@@ -125,5 +177,60 @@ share.addEventListener('click', async () => {
     announce.textContent = 'Select and copy the result link.';
   }
 });
-window.addEventListener('hashchange', load);
+function showSaved() {
+  savedList.replaceChildren();
+  if (!saved.length) {
+    savedList.append(element('li', 'Save a result to revisit it here.', 'muted'));
+    return;
+  }
+  for (const entry of saved) {
+    const item = element('li');
+    const button = element('button', entry.claim, 'saved-claim');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      pinnedVersion = entry.version;
+      input.value = entry.claim;
+      render(entry.claim, true);
+    });
+    const remove = element('button', 'Remove', 'secondary');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remove saved check: ' + entry.claim);
+    remove.addEventListener('click', () => {
+      saved = saved.filter(candidate => candidate !== entry);
+      persistSaved();
+      savedList.querySelector('button')?.focus();
+    });
+    item.append(button, element('span', entry.version === historical.id ? 'Historical' : 'Demo', 'muted'), remove);
+    savedList.append(item);
+  }
+}
+
+function persistSaved() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  } catch {
+    announce.textContent = 'Browser storage is unavailable. Saved checks last for this visit.';
+    showSaved();
+    return false;
+  }
+  showSaved();
+  return true;
+}
+
+select.addEventListener('change', () => {
+  pinnedVersion = select.value;
+  if (pinnedVersion !== historical.id) input.value = sampleClaim;
+  else input.value = examples[0];
+  render(input.value);
+});
+save.addEventListener('click', () => {
+  const check = { claim: current.claim, version: pinnedVersion };
+  saved = [check, ...saved.filter(entry => entry.claim !== check.claim || entry.version !== check.version)].slice(0, 30);
+  if (persistSaved()) announce.textContent = 'Check saved in this browser.';
+  save.textContent = 'Saved';
+});
+window.addEventListener('hashchange', () => {
+  if (window.location.hash.startsWith('#claim=') || !window.location.hash) load();
+});
+showSaved();
 load();

@@ -13,19 +13,22 @@
   <header class="top">
     <div class="wrap nav">
       <a class="brand" href="./" aria-label="ClaimSift home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>ClaimSift</a>
-      <a class="guide" href="#method">How it works</a>
+      <nav aria-label="Workspace"><a href="#workspace">Workspace</a><a href="#saved">Saved checks</a><a class="guide" href="#method">Methodology</a></nav>
     </div>
   </header>
   <main>
     <section class="intro">
       <div class="wrap hero">
-        <p class="eyebrow"><span></span> Market claim checker</p>
-        <h1>Check the claim.<br><em>See the evidence.</em></h1>
-        <p class="lead">Check U.S. Bitcoin and Ethereum ETF flow claims and share the figures behind each result.</p>
+        <p class="eyebrow"><span></span> ETF research workspace</p>
+        <h1>Check the market claim.<br><em>Show your evidence.</em></h1>
+        <p class="lead">Verify Bitcoin and Ethereum ETF headlines against reported flows. Keep the calculation and source with every check.</p>
       </div>
     </section>
-    <div class="wrap work">
-      <aside class="sample"><strong>Sample mode</strong><span>Illustrative data for Nov 16–20, 2026. In this demo, “today” means Nov 20.</span></aside>
+    <div class="wrap work" id="workspace">
+      <div class="workspace-head">
+        <div><h2>Verification workspace</h2><p class="muted" id="dataset-note"></p></div>
+        <div class="dataset-field"><label for="dataset">Evidence set</label><select id="dataset"><option value="historical-2026-11-20">Historical · Nov 16–20, 2026</option><option value="original">Revision demo · illustrative</option></select></div>
+      </div>
       <div class="grid">
         <section class="card input-card" aria-labelledby="input-title">
           <h2 id="input-title">Check a claim</h2>
@@ -37,21 +40,25 @@
           </form>
           <div class="examples">
             <h3>Try an example</h3>
-            <button type="button" data-example="0">Bitcoin inflow headline</button>
+            <button type="button" data-example="0">Bitcoin outflow headline</button>
             <button type="button" data-example="1">Ethereum net outflows</button>
             <button type="button" data-example="2">Five-session Bitcoin total</button>
           </div>
         </section>
         <section class="card result-card" aria-labelledby="result-title">
-          <div class="result-head"><h2 id="result-title" tabindex="-1">Check result</h2><button id="share" type="button" class="secondary" hidden>Copy link</button></div>
+          <div class="result-head"><h2 id="result-title" tabindex="-1">Check result</h2><div class="result-actions"><button id="save" type="button" class="secondary" hidden>Save check</button><button id="share" type="button" class="secondary" hidden>Copy link</button></div></div>
           <p id="announce" class="sr-only" role="status"></p>
           <div id="result"></div>
           <div id="share-fallback" hidden><label for="share-link">Copy this link</label><input id="share-link" type="url" readonly></div>
         </section>
       </div>
+      <section id="saved" class="card saved" aria-labelledby="saved-title">
+        <h2 id="saved-title">Saved checks</h2><p class="muted">Saved in this browser for your next research session.</p>
+        <ul id="saved-list"></ul>
+      </section>
       <section id="method" class="method" aria-labelledby="method-title">
         <h2 id="method-title">How ClaimSift checks a claim</h2>
-        <p>ClaimSift compares the stated dollar amount with reported net flows for the same asset and trading window. Net flows alone cannot identify who bought or sold. Sample revisions illustrate how a published check can change when the underlying figures change.</p>
+        <p>ClaimSift compares the stated dollar amount with reported net flows for the same asset and trading window. Net flows alone cannot identify who bought or sold. Historical checks use a dated Farside Investors snapshot. The separate revision demo illustrates how a published check can change when underlying figures change.</p>
         <a href="https://sosovalue.com/developer/docs" rel="noreferrer">SoSoValue API documentation</a>
       </section>
     </div>
